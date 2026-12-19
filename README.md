@@ -36,6 +36,9 @@ Ejecutar manualmente el workflow dos veces desde **Actions → Tarea 2 - CI y en
 https://github.com/SebazRv/Ramos_Sebastian_Tarea2/actions/runs/50527268018
    
 2. `maintenance_mode = false`: ambos jobs deben finalizar correctamente.
+<img width="941" height="256" alt="image" src="https://github.com/user-attachments/assets/3f27081b-7837-4ebb-893f-8c36307fd648" />
+https://github.com/SebazRv/Ramos_Sebastian_Tarea2/actions/runs/50528131045
+
 
 Pegar aquí los enlaces reales:
 - Ejecución con mantenimiento `true` (entrega falla): **[PEGAR URL]**
