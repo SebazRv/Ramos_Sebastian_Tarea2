@@ -1,6 +1,6 @@
 # S2 – CI/CD con modo mantenimiento
 
-**Repositorio:** `Apellido_Nombre_Tarea2`  
+**Repositorio:** `Ramos_Sebastian_Tarea2`  
 **Base:** proyecto de ejemplo de la Semana 1, portal de pedidos en Python.
 
 ## Objetivo
