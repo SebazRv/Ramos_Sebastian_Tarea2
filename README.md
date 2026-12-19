@@ -32,6 +32,9 @@ La respuesta esperada es HTTP 503 con `estado: mantenimiento`.
 ## Evidencias solicitadas en GitHub Actions
 Ejecutar manualmente el workflow dos veces desde **Actions → Tarea 2 - CI y entrega verificada → Run workflow**:
 1. `maintenance_mode = true`: las pruebas unitarias deben pasar; el job `comprobacion_entrega` debe fallar porque el endpoint devuelve 503.
+<img width="415" height="125" alt="image" src="https://github.com/user-attachments/assets/2e88fed9-8e35-4366-a51f-6518ba7769d9" />
+https://github.com/SebazRv/Ramos_Sebastian_Tarea2/actions/runs/50527268018
+   
 2. `maintenance_mode = false`: ambos jobs deben finalizar correctamente.
 
 Pegar aquí los enlaces reales:
