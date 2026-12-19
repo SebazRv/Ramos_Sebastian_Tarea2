@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir -p dist
           tar -czf dist/portal-pedidos.tar.gz app/
-          sha256sum dist/portal-pedidos.tar.gz > dist/SHA256SUMS
+          (cd dist && sha256sum portal-pedidos.tar.gz > SHA256SUMS)
           git rev-parse HEAD > dist/commit.txt
       - uses: actions/upload-artifact@v4
         with:
@@ -56,9 +56,8 @@ jobs:
           path: dist
       - name: Verificar integridad y commit del artefacto
         run: |
-          cd dist
-          sha256sum -c SHA256SUMS
-          test "$(cat commit.txt)" = "$GITHUB_SHA"
+          (cd dist && sha256sum -c SHA256SUMS)
+          test "$(cat dist/commit.txt)" = "$GITHUB_SHA"
       - name: Recuperar y ejecutar el mismo artefacto
         run: |
           mkdir -p runtime
