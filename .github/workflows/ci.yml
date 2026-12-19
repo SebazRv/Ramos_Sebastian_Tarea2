@@ -1,0 +1,83 @@
+name: Tarea 2 - CI y entrega verificada
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      maintenance_mode:
+        description: "Valor que se probará en el control de entrega"
+        required: true
+        type: choice
+        options: ["false", "true"]
+        default: "false"
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas_y_empaquetado:
+    name: Pruebas unitarias y empaquetado
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validar sintaxis y ejecutar pruebas unitarias
+        run: |
+          python -m compileall -q app tests
+          python -m unittest discover -s tests -v
+      - name: Empaquetar exactamente la aplicación probada
+        run: |
+          mkdir -p dist
+          tar -czf dist/portal-pedidos.tar.gz app/
+          sha256sum dist/portal-pedidos.tar.gz > dist/SHA256SUMS
+          git rev-parse HEAD > dist/commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aplicacion-validada
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  comprobacion_entrega:
+    name: Recuperar artefacto y comprobar /salud
+    needs: pruebas_y_empaquetado
+    runs-on: ubuntu-latest
+    env:
+      MAINTENANCE_MODE: ${{ inputs.maintenance_mode || 'false' }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: aplicacion-validada
+          path: dist
+      - name: Verificar integridad y commit del artefacto
+        run: |
+          cd dist
+          sha256sum -c SHA256SUMS
+          test "$(cat commit.txt)" = "$GITHUB_SHA"
+      - name: Recuperar y ejecutar el mismo artefacto
+        run: |
+          mkdir -p runtime
+          tar -xzf dist/portal-pedidos.tar.gz -C runtime
+          PORT=8080 MAINTENANCE_MODE="$MAINTENANCE_MODE" \
+            python runtime/app/main.py > server.log 2>&1 &
+          echo $! > server.pid
+          for i in {1..20}; do
+            if curl --silent http://127.0.0.1:8080/salud >/dev/null; then break; fi
+            sleep 1
+          done
+      - name: Verificar disponibilidad para entrega
+        run: |
+          set -e
+          status="$(curl --silent --output salud.json --write-out '%{http_code}' http://127.0.0.1:8080/salud)"
+          cat salud.json
+          test "$status" = "200"
+          python -c "import json; d=json.load(open('salud.json')); assert d['estado']=='activo', d"
+      - name: Detener aplicación
+        if: always()
+        run: |
+          if [ -f server.pid ]; then kill "$(cat server.pid)" || true; fi
